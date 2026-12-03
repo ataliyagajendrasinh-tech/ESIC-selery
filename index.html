@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESIC રજા પગાર ગણતરી</title>
+<style>
+:root{--primary:#176b55;--bg:#f3f7f5;--text:#18332b;--muted:#66766f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans Gujarati",sans-serif;color:var(--text);padding:18px}
+.wrap{max-width:560px;margin:0 auto}
+.card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 8px 28px #153b2b12}
+h1{font-size:24px;margin:0 0 6px;color:var(--primary)}
+.sub{color:var(--muted);font-size:14px;margin:0 0 22px}
+label{display:block;font-weight:650;margin:15px 0 7px}
+input{width:100%;padding:13px;border:1px solid #ccd8d2;border-radius:10px;font-size:17px;background:#fff;color:var(--text)}
+input:focus{outline:2px solid #9acbbb;border-color:var(--primary)}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:14px;line-height:1.5}
+.check input{width:18px;height:18px;margin-top:2px}
+button{width:100%;border:0;border-radius:11px;background:var(--primary);color:#fff;padding:14px;font-size:17px;font-weight:700;margin-top:20px;cursor:pointer}
+.result{margin-top:20px;background:#eef7f2;border-radius:14px;padding:18px;display:none}
+.amount{font-size:32px;font-weight:800;color:var(--primary);margin:4px 0 12px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #d8e7df;font-size:14px}
+.row:last-child{border:0}
+.note{font-size:12px;line-height:1.6;color:var(--muted);margin-top:16px}
+footer{text-align:center;color:#52645c;font-weight:650;margin:22px 0 8px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main class="card">
+    <h1>ESIC રજા પગાર ગણતરી</h1>
+    <p class="sub">Sickness Benefit માટે અંદાજિત રકમ ગણો</p>
+
+    <label for="salary">માસિક પગાર (₹)</label>
+    <input id="salary" type="number" min="1" step="0.01" value="10600">
+
+    <label for="days">બીમારીની રજાના કુલ દિવસ</label>
+    <input id="days" type="number" min="1" step="1" value="30">
+
+    <label for="rate">ESIC લાભનો દર (%)</label>
+    <input id="rate" type="number" min="0" max="100" step="0.1" value="70">
+
+    <label for="wait">પ્રારંભિક રાહ જોવાના દિવસ</label>
+    <input id="wait" type="number" min="0" step="1" value="2">
+
+    <label class="check"><input id="waiver" type="checkbox"> અગાઉના Sickness Benefit પછી 15 દિવસની અંદર એ જ બીમારી ફરી શરૂ થઈ છે (પ્રથમ 2 દિવસની કપાત લાગુ ન કરો)</label>
+
+    <button type="button" onclick="calculate()">ગણતરી કરો</button>
+
+    <section class="result" id="result" aria-live="polite">
+      <div>અંદાજિત ESIC લાભ</div>
+      <div class="amount" id="total">₹0.00</div>
+      <div class="row"><span>દૈનિક વેતન (માસિક ÷ 30)</span><strong id="daily">₹0.00</strong></div>
+      <div class="row"><span>દૈનિક લાભ</span><strong id="benefit">₹0.00</strong></div>
+      <div class="row"><span>ચૂકવાપાત્ર દિવસો</span><strong id="paydays">0</strong></div>
+      <div class="row"><span>રાહ જોવાના દિવસો</span><strong id="waitdays">0</strong></div>
+    </section>
+
+    <p class="note">મહત્વપૂર્ણ: આ માત્ર અંદાજ માટેનું કેલ્ક્યુલેટર છે. વાસ્તવિક ESIC Sickness Benefit સંબંધિત Contribution Period, પાત્રતા, વાસ્તવિક સરેરાશ દૈનિક વેતન, મેડિકલ સર્ટિફિકેટ અને ESIC ના નિયમો મુજબ નક્કી થાય છે. સામાન્ય રીતે પ્રથમ 2 દિવસનો લાભ મળતો નથી; અગાઉના લાભ પછી 15 દિવસની અંદર એ જ બીમારી ફરી થાય તો નિયમ મુજબ અપવાદ હોઈ શકે છે. આ પેજ સત્તાવાર ESIC ક્લેમ અથવા મંજૂરીનો વિકલ્પ નથી.</p>
+  </main>
+  <footer>Created with ❤️ by Gajendrasinh Ataliya</footer>
+</div>
+<script>
+function money(n){return '₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function calculate(){
+  const salary=Number(document.getElementById('salary').value);
+  const days=Number(document.getElementById('days').value);
+  const rate=Number(document.getElementById('rate').value);
+  const wait=Number(document.getElementById('wait').value);
+  const waiver=document.getElementById('waiver').checked;
+  if(!Number.isFinite(salary)||salary<=0||!Number.isInteger(days)||days<=0||!Number.isFinite(rate)||rate<0||rate>100||!Number.isInteger(wait)||wait<0){
+    alert('કૃપા કરીને યોગ્ય પગાર, દિવસો અને લાભનો દર દાખલ કરો.');return;
+  }
+  const waitingDays=waiver?0:Math.min(days,wait);
+  const payableDays=Math.max(0,days-waitingDays);
+  const dailyWage=salary/30;
+  const dailyBenefit=dailyWage*rate/100;
+  const total=dailyBenefit*payableDays;
+  document.getElementById('total').textContent=money(total);
+  document.getElementById('daily').textContent=money(dailyWage);
+  document.getElementById('benefit').textContent=money(dailyBenefit);
+  document.getElementById('paydays').textContent=payableDays;
+  document.getElementById('waitdays').textContent=waitingDays;
+  document.getElementById('result').style.display='block';
+}
+calculate();
+</script>
+</body>
+</html>
